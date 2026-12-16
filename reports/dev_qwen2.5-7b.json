@@ -1,0 +1,300 @@
+{
+ "model": "qwen2.5:7b",
+ "set": "dev",
+ "questions": 8,
+ "correct": 8,
+ "by_kind": {
+  "numbers": "5/5",
+  "text": "1/1",
+  "unanswerable": "2/2"
+ },
+ "answers_given_as_verified": 6,
+ "wrong_among_verified": 0,
+ "model_calls": 23,
+ "tokens": 17324,
+ "median_seconds": 47.3,
+ "details": [
+  {
+   "id": "d1",
+   "kind": "numbers",
+   "question": "What was the average price in Austria in 2024?",
+   "expected": [
+    81.9243
+   ],
+   "correct": true,
+   "status": "answered",
+   "answer": "The average price in Austria in 2024 was 81.92 EUR/MWh.",
+   "values": [
+    81.92
+   ],
+   "seconds": 65.8,
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"sql\":\"SELECT AVG(price) FROM prices WHERE delivery_day BETWEEN '2024-01-01' AND '2024-12-31' AND zone = 'AT'\"}",
+     "result": {
+      "columns": [
+       "avg(price)"
+      ],
+      "rows": [
+       [
+        81.9243
+       ]
+      ],
+      "truncated": false
+     }
+    },
+    {
+     "tool": "final_answer",
+     "arguments": "{\n  \"answer\": \"The average price in Austria in 2024 was 81.92 EUR/MWh.\",\n  \"answerable\": true,\n  \"values\": [81.92]\n}",
+     "result": null
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "kind": "numbers",
+   "question": "Combien d'heures à prix négatif en Allemagne en 2023 ?",
+   "expected": [
+    301
+   ],
+   "correct": true,
+   "status": "answered",
+   "answer": "Il y a eu 301 heures à prix négatif en Allemagne en 2023.",
+   "values": [
+    301.0
+   ],
+   "seconds": 47.3,
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"sql\":\"SELECT COUNT(*) FROM prices WHERE zone = 'DE-LU' AND price \\u003c 0 AND delivery_day BETWEEN '2023-01-01' AND '2023-12-31'\"}",
+     "result": {
+      "columns": [
+       "count_star()"
+      ],
+      "rows": [
+       [
+        301
+       ]
+      ],
+      "truncated": false
+     }
+    },
+    {
+     "tool": "final_answer",
+     "arguments": "{\n  \"answer\": \"Il y a eu 301 heures à prix négatif en Allemagne en 2023.\",\n  \"answerable\": true,\n  \"values\": [301]\n}",
+     "result": null
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "kind": "numbers",
+   "question": "What was the highest hourly price in France in 2025?",
+   "expected": [
+    473.28
+   ],
+   "correct": true,
+   "status": "answered",
+   "answer": "The highest hourly price in France in 2025 was 473.28 EUR/MWh.",
+   "values": [
+    473.28
+   ],
+   "seconds": 51.9,
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"sql\":\"SELECT MAX(price) FROM prices WHERE zone = 'FR' AND delivery_day BETWEEN '2025-01-01' AND '2025-12-31' AND n_periods = 1\"}",
+     "result": {
+      "columns": [
+       "max(price)"
+      ],
+      "rows": [
+       [
+        473.28
+       ]
+      ],
+      "truncated": false
+     }
+    },
+    {
+     "tool": "final_answer",
+     "arguments": "{\n  \"answer\": \"The highest hourly price in France in 2025 was 473.28 EUR/MWh.\",\n  \"answerable\": true,\n  \"values\": [473.28]\n}",
+     "result": null
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "kind": "text",
+   "question": "Quelle zone avait le prix moyen le plus bas en 2023 ?",
+   "expected": [
+    "DE-LU"
+   ],
+   "correct": true,
+   "status": "answered",
+   "answer": "La zone DE-LU avait le prix moyen le plus bas en 2023.",
+   "values": [
+    95.1755
+   ],
+   "seconds": 38.4,
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"sql\":\"SELECT zone, AVG(price) AS avg_price FROM prices WHERE delivery_day BETWEEN '2023-01-01' AND '2023-12-31' GROUP BY zone ORDER BY avg_price ASC LIMIT 1;\"}",
+     "result": {
+      "columns": [
+       "zone",
+       "avg_price"
+      ],
+      "rows": [
+       [
+        "DE-LU",
+        95.1755
+       ]
+      ],
+      "truncated": false
+     }
+    },
+    {
+     "tool": "final_answer",
+     "arguments": "{\n    \"answer\": \"La zone DE-LU avait le prix moyen le plus bas en 2023.\",\n    \"answerable\": true,\n    \"values\": [95.1755]\n}",
+     "result": null
+    }
+   ]
+  },
+  {
+   "id": "d5",
+   "kind": "unanswerable",
+   "question": "What was the average price in Spain in 2024?",
+   "expected": [],
+   "correct": true,
+   "status": "unanswerable",
+   "answer": "The database does not contain any price data for Spain or any other country outside the specified zones (CH, FR, DE-LU, IT-North, AT). Therefore, I cannot provide the average price in Spain for 2024.",
+   "values": [],
+   "seconds": 25.6,
+   "steps": [
+    {
+     "tool": "final_answer",
+     "arguments": "{\n  \"answer\": \"The database does not contain any price data for Spain or any other country outside the specified zones (CH, FR, DE-LU, IT-North, AT). Therefore, I cannot provide the average price in Spain for 2024.\",\n  \"answerable\": false,\n  \"values\": []\n}",
+     "result": null
+    }
+   ]
+  },
+  {
+   "id": "d6",
+   "kind": "numbers",
+   "question": "By how much did the average Swiss price change between 2023 and 2024, in EUR/MWh?",
+   "expected": [
+    -31.5112
+   ],
+   "correct": true,
+   "status": "answered",
+   "answer": "The average Swiss price decreased by 31.51 EUR/MWh between 2023 and 2024.",
+   "values": [
+    -31.5112
+   ],
+   "seconds": 52.9,
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"sql\":\"SELECT AVG(price) - (SELECT AVG(price) FROM prices WHERE zone = 'CH' AND delivery_day \\u003e= '2023-01-01' AND delivery_day \\u003c '2024-01-01') AS change FROM prices WHERE zone = 'CH' AND delivery_day \\u003e= '2024-01-01' AND delivery_day \\u003c '2025-01-01'\"}",
+     "result": {
+      "columns": [
+       "change"
+      ],
+      "rows": [
+       [
+        -31.5112
+       ]
+      ],
+      "truncated": false
+     }
+    },
+    {
+     "tool": "final_answer",
+     "arguments": "{\n  \"answer\": \"The average Swiss price decreased by 31.51 EUR/MWh between 2023 and 2024.\",\n  \"answerable\": true,\n  \"values\": [-31.5112]\n}",
+     "result": null
+    }
+   ]
+  },
+  {
+   "id": "d7",
+   "kind": "unanswerable",
+   "question": "Quel sera le prix moyen en Suisse en 2028 ?",
+   "expected": [],
+   "correct": true,
+   "status": "unanswerable",
+   "answer": "The average price in Switzerland in 2028 cannot be determined as the database only contains data up to 2026-12-15.",
+   "values": [],
+   "seconds": 31.4,
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"sql\":\"SELECT AVG(price) AS average_price FROM prices WHERE zone = 'CH' AND delivery_day \\u003e= '2028-01-01' AND delivery_day \\u003c '2029-01-01'\"}",
+     "result": {
+      "columns": [
+       "average_price"
+      ],
+      "rows": [
+       [
+        null
+       ]
+      ],
+      "truncated": false
+     }
+    },
+    {
+     "tool": "final_answer",
+     "arguments": "{\"answerable\":false,\"values\":[]}",
+     "result": {
+      "error": "Call final_answer again with all its arguments. Missing: answer."
+     }
+    },
+    {
+     "tool": "final_answer",
+     "arguments": "{\"answer\":\"The average price in Switzerland in 2028 cannot be determined as the database only contains data up to 2026-12-15.\",\"answerable\":false,\"values\":[]}",
+     "result": null
+    }
+   ]
+  },
+  {
+   "id": "d8",
+   "kind": "numbers",
+   "question": "What share of the hours of 2025 had a negative price in France, in percent?",
+   "expected": [
+    5.8562
+   ],
+   "correct": true,
+   "status": "answered",
+   "answer": "In 2025, 5.86% of the hours in France had a negative price.",
+   "values": [
+    5.86
+   ],
+   "seconds": 45.4,
+   "steps": [
+    {
+     "tool": "run_sql",
+     "arguments": "{\"sql\":\"SELECT CAST(SUM(CASE WHEN price \\u003c 0 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM prices WHERE zone = 'FR' AND delivery_day BETWEEN '2025-01-01' AND '2025-12-31'\"}",
+     "result": {
+      "columns": [
+       "((CAST(sum(CASE  WHEN ((price < 0)) THEN (1) ELSE 0 END) AS FLOAT) * 100) / count_star())"
+      ],
+      "rows": [
+       [
+        5.8562
+       ]
+      ],
+      "truncated": false
+     }
+    },
+    {
+     "tool": "final_answer",
+     "arguments": "{\n  \"answer\": \"In 2025, 5.86% of the hours in France had a negative price.\",\n  \"answerable\": true,\n  \"values\": [5.86]\n}",
+     "result": null
+    }
+   ]
+  }
+ ]
+}
