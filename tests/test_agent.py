@@ -5,6 +5,7 @@ import pytest
 
 from agent.core import Result, run, same, unsupported
 from agent.database import Database, QueryError
+from agent.llm import as_call
 from eval.run import correct, gold
 
 QUESTIONS = json.loads((Path(__file__).parent.parent / "eval" / "questions.json").read_text(encoding="utf-8"))
@@ -24,10 +25,11 @@ class Script:
     """Stands in for the model: plays prepared replies and keeps the messages it received."""
 
     def __init__(self, *replies):
-        self.replies, self.seen = list(replies), []
+        self.replies, self.seen, self.offered = list(replies), [], []
 
     def __call__(self, messages, tools):
         self.seen = list(messages)
+        self.offered.append([t["function"]["name"] for t in tools])
         return self.replies.pop(0)
 
 
@@ -71,6 +73,22 @@ def test_sql_error_is_returned_to_the_model(db):
 def test_malformed_replies_do_not_stop_the_loop(db, reply):
     assert run("?", Script(reply, call("final_answer", answerable=False, answer="no", values=[])),
                db).status == "unanswerable"
+
+
+def test_plain_text_is_followed_by_a_forced_and_checked_final_answer(db):
+    text = {"content": "It was 250", "tool_calls": None}
+    model = Script(call("run_sql", sql=AVG), text, call("final_answer", answerable=True, answer="250", values=[250]),
+                   call("final_answer", answerable=True, answer="101.7", values=[101.7]))
+    r = run("?", model, db)
+    both = ["run_sql", "final_answer"]
+    assert model.offered == [both, both, ["final_answer"], both]
+    assert (r.status, r.values) == ("answered", [101.7])
+
+
+def test_constrained_reply_becomes_a_tool_call():
+    made = as_call({"content": '{"answer": "x"}'}, "final_answer", 3)["tool_calls"][0]["function"]
+    assert made == {"name": "final_answer", "arguments": '{"answer": "x"}'}
+    assert as_call({"content": "not json"}, "final_answer", 3) == {"content": "not json"}
 
 
 def test_the_loop_is_limited(db):

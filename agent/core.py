@@ -23,7 +23,7 @@ Rules:
 Example of the last call:
 final_answer(answer="The average price in X was 12.34 EUR/MWh.", answerable=true, values=[12.34])"""
 
-NUDGE = "This text was not sent. Call run_sql or final_answer (with answer, answerable, values)."
+NUDGE = "Put this in final_answer: answer, answerable, values (every figure, as returned by SQL)."
 REQUIRED = {"run_sql": ("sql",), "final_answer": ("answer", "answerable", "values")}
 
 TOOLS = [
@@ -67,15 +67,18 @@ def unsupported(values: list[float], results: list[dict]) -> list[float]:
 
 def run(question: str, model, db: Database, max_steps: int = MAX_STEPS) -> Result:
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
-    out, results = Result("no_answer"), []
+    out, results, tools = Result("no_answer"), [], TOOLS
 
     for _ in range(max_steps):
-        reply = model(messages, TOOLS)
+        reply = model(messages, tools)
+        tools = TOOLS
         calls = reply.get("tool_calls") or []
         messages.append({"role": "assistant", "content": reply.get("content") or "", **(
             {"tool_calls": calls} if calls else {})})
         if not calls:
+            # Small models often reply in plain text: only final_answer is then offered, for one turn.
             messages.append({"role": "user", "content": NUDGE})
+            tools = TOOLS[-1:]
             continue
         for call in calls:
             name, content = call["function"]["name"], None
