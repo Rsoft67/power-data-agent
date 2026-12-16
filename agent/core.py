@@ -18,7 +18,11 @@ Rules:
 - When the answer is a zone, a day, a month or an hour, also give the price or count that justifies it.
 - If the question needs something that is not in the database (another country, another period, causes, weather,
   the future...), call final_answer with answerable = false and say what is missing. Do not give a substitute figure.
-- Answer in the language of the question, in one or two sentences, with units."""
+- Answer in the language of the question (English or French), in one or two sentences, with units.
+
+Example of the last call: final_answer(answer="The average price in X was 12.34 EUR/MWh.", answerable=true, values=[12.34])"""
+
+REQUIRED = {"run_sql": ("sql",), "final_answer": ("answer", "answerable", "values")}
 
 TOOLS = [
     {"type": "function", "function": {
@@ -27,11 +31,11 @@ TOOLS = [
     {"type": "function", "function": {
         "name": "final_answer", "description": "Give the final answer and stop.",
         "parameters": {"type": "object", "properties": {
-            "answerable": {"type": "boolean"},
-            "answer": {"type": "string"},
+            "answer": {"type": "string", "description": "the full sentence shown to the user, with units"},
+            "answerable": {"type": "boolean", "description": "false if the database cannot answer"},
             "values": {"type": "array", "items": {"type": "number"},
                        "description": "every figure of the answer, empty if answerable is false"}},
-            "required": ["answerable", "answer", "values"]}}},
+            "required": ["answer", "answerable", "values"]}}},
 ]
 
 
@@ -69,12 +73,15 @@ def run(question: str, model, db: Database, max_steps: int = MAX_STEPS) -> Resul
         messages.append({"role": "assistant", "content": reply.get("content") or "", **(
             {"tool_calls": calls} if calls else {})})
         if not calls:
-            messages.append({"role": "user", "content": "Use a tool: run_sql or final_answer."})
+            messages.append({"role": "user", "content": "This text was not sent. Call run_sql or final_answer (with answer, answerable, values)."})
             continue
         for call in calls:
             name, content = call["function"]["name"], None
             try:
                 args = json.loads(call["function"]["arguments"])
+                missing = [k for k in REQUIRED.get(name, ()) if k not in args]
+                if missing:
+                    raise QueryError(f"Call {name} again with all its arguments. Missing: {', '.join(missing)}.")
                 if name == "run_sql":
                     content = db.query(args["sql"])
                     results.append(content)
