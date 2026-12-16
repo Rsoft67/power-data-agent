@@ -1,0 +1,284 @@
+[
+ {
+  "id": "d1",
+  "set": "dev",
+  "question": "What was the average price in Austria in 2024?",
+  "kind": "numbers",
+  "gold_sql": "select avg(price) from prices where zone='AT' and year(delivery_day)=2024"
+ },
+ {
+  "id": "d2",
+  "set": "dev",
+  "question": "Combien d'heures à prix négatif en Allemagne en 2023 ?",
+  "kind": "numbers",
+  "gold_sql": "select count(*) from prices where zone='DE-LU' and year(delivery_day)=2023 and price<0"
+ },
+ {
+  "id": "d3",
+  "set": "dev",
+  "question": "What was the highest hourly price in France in 2025?",
+  "kind": "numbers",
+  "gold_sql": "select max(price) from prices where zone='FR' and year(delivery_day)=2025"
+ },
+ {
+  "id": "d4",
+  "set": "dev",
+  "question": "Quelle zone avait le prix moyen le plus bas en 2023 ?",
+  "kind": "text",
+  "gold_sql": "select zone from prices where year(delivery_day)=2023 group by zone order by avg(price) limit 1",
+  "accept": [
+   "DE-LU",
+   "Allemagne",
+   "Germany"
+  ]
+ },
+ {
+  "id": "d5",
+  "set": "dev",
+  "question": "What was the average price in Spain in 2024?",
+  "kind": "unanswerable"
+ },
+ {
+  "id": "d6",
+  "set": "dev",
+  "question": "By how much did the average Swiss price change between 2023 and 2024, in EUR/MWh?",
+  "kind": "numbers",
+  "gold_sql": "select avg(price) filter (where year(delivery_day)=2024)-avg(price) filter (where year(delivery_day)=2023) from prices where zone='CH'"
+ },
+ {
+  "id": "d7",
+  "set": "dev",
+  "question": "Quel sera le prix moyen en Suisse en 2028 ?",
+  "kind": "unanswerable"
+ },
+ {
+  "id": "d8",
+  "set": "dev",
+  "question": "What share of the hours of 2025 had a negative price in France, in percent?",
+  "kind": "numbers",
+  "gold_sql": "select 100.0*count(*) filter (where price<0)/count(*) from prices where zone='FR' and year(delivery_day)=2025"
+ },
+ {
+  "id": "t01",
+  "set": "test",
+  "question": "What was the average price in Switzerland in 2025?",
+  "kind": "numbers",
+  "gold_sql": "select avg(price) from prices where zone='CH' and year(delivery_day)=2025"
+ },
+ {
+  "id": "t02",
+  "set": "test",
+  "question": "Quel était le prix moyen en France en 2024 ?",
+  "kind": "numbers",
+  "gold_sql": "select avg(price) from prices where zone='FR' and year(delivery_day)=2024"
+ },
+ {
+  "id": "t03",
+  "set": "test",
+  "question": "What was the lowest hourly price in Germany-Luxembourg in 2023?",
+  "kind": "numbers",
+  "gold_sql": "select min(price) from prices where zone='DE-LU' and year(delivery_day)=2023"
+ },
+ {
+  "id": "t04",
+  "set": "test",
+  "question": "Quel a été le prix horaire maximum en Suisse en 2026 ?",
+  "kind": "numbers",
+  "gold_sql": "select max(price) from prices where zone='CH' and year(delivery_day)=2026"
+ },
+ {
+  "id": "t05",
+  "set": "test",
+  "question": "How many hours had a negative price in Switzerland in 2024?",
+  "kind": "numbers",
+  "gold_sql": "select count(*) from prices where zone='CH' and year(delivery_day)=2024 and price<0"
+ },
+ {
+  "id": "t06",
+  "set": "test",
+  "question": "Combien d'heures à prix négatif en France en 2025 ?",
+  "kind": "numbers",
+  "gold_sql": "select count(*) from prices where zone='FR' and year(delivery_day)=2025 and price<0"
+ },
+ {
+  "id": "t07",
+  "set": "test",
+  "question": "How many hours in Northern Italy in 2024 had a price above 150 EUR/MWh?",
+  "kind": "numbers",
+  "gold_sql": "select count(*) from prices where zone='IT-North' and year(delivery_day)=2024 and price>150"
+ },
+ {
+  "id": "t08",
+  "set": "test",
+  "question": "Quel était le prix moyen en Autriche en mars 2025 ?",
+  "kind": "numbers",
+  "gold_sql": "select avg(price) from prices where zone='AT' and year(delivery_day)=2025 and month(delivery_day)=3"
+ },
+ {
+  "id": "t09",
+  "set": "test",
+  "question": "What was the average price in France on 14 July 2025?",
+  "kind": "numbers",
+  "gold_sql": "select avg(price) from prices where zone='FR' and delivery_day='2025-07-14'"
+ },
+ {
+  "id": "t10",
+  "set": "test",
+  "question": "Quel était le prix en Suisse le 15 janvier 2025 à 18 h, heure locale ?",
+  "kind": "numbers",
+  "gold_sql": "select price from prices where zone='CH' and delivery_day='2025-01-15' and delivery_hour=18"
+ },
+ {
+  "id": "t11",
+  "set": "test",
+  "question": "What was the average Swiss price at weekends in 2025?",
+  "kind": "numbers",
+  "gold_sql": "select avg(price) from prices where zone='CH' and year(delivery_day)=2025 and isodow(delivery_day)>=6"
+ },
+ {
+  "id": "t12",
+  "set": "test",
+  "question": "En 2024, quel était le prix moyen en Allemagne entre 12 h et 15 h (heures de début 12, 13 et 14) ?",
+  "kind": "numbers",
+  "gold_sql": "select avg(price) from prices where zone='DE-LU' and year(delivery_day)=2024 and delivery_hour in (12,13,14)"
+ },
+ {
+  "id": "t13",
+  "set": "test",
+  "question": "What was the difference between the average price in Northern Italy and in France in 2024, in EUR/MWh?",
+  "kind": "numbers",
+  "gold_sql": "select avg(price) filter (where zone='IT-North')-avg(price) filter (where zone='FR') from prices where year(delivery_day)=2024"
+ },
+ {
+  "id": "t14",
+  "set": "test",
+  "question": "De combien de pourcents le prix moyen en Allemagne a-t-il changé entre 2024 et 2025 ?",
+  "kind": "numbers",
+  "gold_sql": "select 100*(avg(price) filter (where year(delivery_day)=2025)/avg(price) filter (where year(delivery_day)=2024)-1) from prices where zone='DE-LU'"
+ },
+ {
+  "id": "t15",
+  "set": "test",
+  "question": "What percentage of the hours of 2024 had a negative price in Germany-Luxembourg?",
+  "kind": "numbers",
+  "gold_sql": "select 100.0*count(*) filter (where price<0)/count(*) from prices where zone='DE-LU' and year(delivery_day)=2024"
+ },
+ {
+  "id": "t16",
+  "set": "test",
+  "question": "Which zone had the highest average price in 2025?",
+  "kind": "text",
+  "gold_sql": "select zone from prices where year(delivery_day)=2025 group by zone order by avg(price) desc limit 1",
+  "accept": [
+   "IT-North",
+   "Northern Italy"
+  ]
+ },
+ {
+  "id": "t17",
+  "set": "test",
+  "question": "Quelle zone a eu le plus d'heures à prix négatif en 2025 ?",
+  "kind": "text",
+  "gold_sql": "select zone from prices where year(delivery_day)=2025 and price<0 group by zone order by count(*) desc limit 1",
+  "accept": [
+   "DE-LU",
+   "Allemagne"
+  ]
+ },
+ {
+  "id": "t18",
+  "set": "test",
+  "question": "In which month of 2024 was the average price in France the lowest?",
+  "kind": "text",
+  "gold_sql": "select monthname(delivery_day) from prices where zone='FR' and year(delivery_day)=2024 group by 1 order by avg(price) limit 1",
+  "accept": [
+   "May",
+   "2024-05"
+  ]
+ },
+ {
+  "id": "t19",
+  "set": "test",
+  "question": "À quelle heure locale le prix moyen est-il le plus bas en Suisse en 2025 ? Donne l'heure de début.",
+  "kind": "numbers",
+  "gold_sql": "select delivery_hour from prices where zone='CH' and year(delivery_day)=2025 group by 1 order by avg(price) limit 1"
+ },
+ {
+  "id": "t20",
+  "set": "test",
+  "question": "On which day of 2023 was the average daily price in Austria the highest?",
+  "kind": "text",
+  "gold_sql": "select delivery_day from prices where zone='AT' and year(delivery_day)=2023 group by 1 order by avg(price) desc limit 1",
+  "accept": [
+   "24 January 2023",
+   "January 24, 2023",
+   "January 24th, 2023",
+   "24th January 2023"
+  ]
+ },
+ {
+  "id": "t21",
+  "set": "test",
+  "question": "Combien de jours de 2025 ont eu au moins une heure à prix négatif en France ?",
+  "kind": "numbers",
+  "gold_sql": "select count(distinct delivery_day) from prices where zone='FR' and year(delivery_day)=2025 and price<0"
+ },
+ {
+  "id": "t22",
+  "set": "test",
+  "question": "What was the average daily spread (highest minus lowest hour of the day) in Germany-Luxembourg in 2025?",
+  "kind": "numbers",
+  "gold_sql": "select avg(s) from (select max(price)-min(price) s from prices where zone='DE-LU' and year(delivery_day)=2025 group by delivery_day)"
+ },
+ {
+  "id": "t23",
+  "set": "test",
+  "question": "En 2025, pendant quel pourcentage des heures le prix français était-il inférieur au prix suisse ?",
+  "kind": "numbers",
+  "gold_sql": "select 100.0*avg((f.price<c.price)::int) from prices f join prices c using(hour_utc) where f.zone='FR' and c.zone='CH' and year(f.delivery_day)=2025"
+ },
+ {
+  "id": "t24",
+  "set": "test",
+  "question": "What was the standard deviation of hourly prices in Switzerland in 2023?",
+  "kind": "numbers",
+  "gold_sql": "select stddev(price) from prices where zone='CH' and year(delivery_day)=2023"
+ },
+ {
+  "id": "t25",
+  "set": "test",
+  "question": "Quel était le prix médian en Italie du Nord en 2025 ?",
+  "kind": "numbers",
+  "gold_sql": "select median(price) from prices where zone='IT-North' and year(delivery_day)=2025"
+ },
+ {
+  "id": "t26",
+  "set": "test",
+  "question": "What was the average price in Poland in 2025?",
+  "kind": "unanswerable"
+ },
+ {
+  "id": "t27",
+  "set": "test",
+  "question": "Quel était le prix moyen en France en 2019 ?",
+  "kind": "unanswerable"
+ },
+ {
+  "id": "t28",
+  "set": "test",
+  "question": "How much electricity did Switzerland import in 2025, in GWh?",
+  "kind": "unanswerable"
+ },
+ {
+  "id": "t29",
+  "set": "test",
+  "question": "Quelle était la température moyenne à Zurich en janvier 2025 ?",
+  "kind": "unanswerable"
+ },
+ {
+  "id": "t30",
+  "set": "test",
+  "question": "What was the average price in France on 21 November 2026?",
+  "kind": "unanswerable"
+ }
+]

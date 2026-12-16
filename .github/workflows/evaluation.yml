@@ -1,0 +1,32 @@
+name: evaluation
+# Runs the agent with an open model, served by Ollama on the GitHub machine. No API key.
+on:
+  workflow_dispatch:
+    inputs:
+      set: {description: "dev or test", default: dev}
+      models: {description: "JSON list of Ollama models", default: '["qwen2.5:7b"]'}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(inputs.models) }}
+    services:
+      ollama:
+        image: ollama/ollama:latest
+        ports: ["11434:11434"]
+        env: {OLLAMA_CONTEXT_LENGTH: "8192", OLLAMA_KEEP_ALIVE: "-1"}
+    env:
+      LLM_BASE_URL: http://localhost:11434/v1
+      LLM_MODEL: ${{ matrix.model }}
+      SET: ${{ inputs.set }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -e .
+      - run: curl -fsS localhost:11434/api/pull -d "{\"model\":\"$LLM_MODEL\",\"stream\":false}"
+      - run: python -m eval.run --set "$SET"
+      - run: cat reports/"$SET"_*.json
