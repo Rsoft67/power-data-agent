@@ -20,8 +20,10 @@ Rules:
   the future...), call final_answer with answerable = false and say what is missing. Do not give a substitute figure.
 - Answer in the language of the question (English or French), in one or two sentences, with units.
 
-Example of the last call: final_answer(answer="The average price in X was 12.34 EUR/MWh.", answerable=true, values=[12.34])"""
+Example of the last call:
+final_answer(answer="The average price in X was 12.34 EUR/MWh.", answerable=true, values=[12.34])"""
 
+NUDGE = "This text was not sent. Call run_sql or final_answer (with answer, answerable, values)."
 REQUIRED = {"run_sql": ("sql",), "final_answer": ("answer", "answerable", "values")}
 
 TOOLS = [
@@ -73,7 +75,7 @@ def run(question: str, model, db: Database, max_steps: int = MAX_STEPS) -> Resul
         messages.append({"role": "assistant", "content": reply.get("content") or "", **(
             {"tool_calls": calls} if calls else {})})
         if not calls:
-            messages.append({"role": "user", "content": "This text was not sent. Call run_sql or final_answer (with answer, answerable, values)."})
+            messages.append({"role": "user", "content": NUDGE})
             continue
         for call in calls:
             name, content = call["function"]["name"], None
