@@ -1,10 +1,34 @@
 # Power data agent
 
+[![tests](https://github.com/Rsoft67/power-data-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Rsoft67/power-data-agent/actions/workflows/ci.yml)
+
 An LLM agent that answers questions in English or French about European power prices. It writes its own SQL queries,
 reads the results, corrects its errors, and cannot present a figure as verified if no query returned it.
 
 Data: 5 price zones, hour by hour, from 1 January 2023 to 15 December 2026, taken from
 [european-power-prices](https://github.com/Rsoft67/european-power-prices).
+
+A real exchange from the test:
+
+```
+Question   How many hours had a negative price in Switzerland in 2024?
+
+SQL        SELECT COUNT(*) FROM prices
+           WHERE delivery_day BETWEEN '2024-01-01' AND '2024-12-31' AND zone = 'CH' AND price < 0;
+
+Result     292
+
+Answer     There were 292 hours with a negative price in Switzerland in 2024.
+Check      292 is in a query result: verified
+```
+
+**In short**
+
+- **Problem**: a language model can give a wrong figure with confidence. Here it has to fetch it from the database.
+- **Result**: 23 right answers out of 30 with a small free model, without GPU.
+- **Skills shown**: LLM agent written without a framework, tool calling, constrained JSON output, read-only SQL (DuckDB),
+  evaluation on known answers, 25 tests, GitHub Actions.
+- **Weak point**: 4 of the 22 answers marked as verified are wrong. The reason is explained below.
 
 ## Results
 
